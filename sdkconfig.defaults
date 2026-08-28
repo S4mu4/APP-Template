@@ -1,0 +1,26 @@
+# ── Hello World — base-firmware plugin build config ───────────────────────────
+# This project is built as a position-independent shared object (.so) that the
+# base firmware loads at runtime. Keep target + PSRAM identical to the base
+# firmware you load it on.
+
+# Target MUST match the base firmware.
+CONFIG_IDF_TARGET="esp32s3"
+
+# PSRAM (match the base firmware).
+CONFIG_SPIRAM=y
+CONFIG_SPIRAM_MODE_OCT=y
+CONFIG_SPIRAM_SPEED_40M=y
+
+# Build this project as a shared object (.so) via project_so().
+CONFIG_ELF_LOADER=y
+CONFIG_ELF_DYNAMIC_LOAD_SHARED_OBJECT=y
+CONFIG_ELF_LOADER_BUS_ADDRESS_MIRROR=y
+
+# Smaller .so.
+CONFIG_COMPILER_OPTIMIZATION_SIZE=y
+
+# ── Gotcha when you compile ESP-IDF driver code INTO the .so (via ELF_LIBS) ───
+# The section-mode loader (forced on S3 by ELF_LOADER_BUS_ADDRESS_MIRROR) maps
+# only .text/.data/.rodata/.data.rel.ro/.bss — never .iram1.*. So no IRAM_ATTR
+# code may end up in the .so. Example: keep led_strip's RMT encoder out of IRAM:
+# # CONFIG_RMT_ENCODER_FUNC_IN_IRAM is not set

@@ -1,0 +1,32 @@
+<!DOCTYPE html><html><head><meta charset="utf-8">
+<style>
+/* Scope everything under #hello-ui so it can't leak onto the dashboard, and set
+   explicit colors (the dark dashboard would otherwise make text white-on-white). */
+#hello-ui{font-family:sans-serif;padding:16px;max-width:560px;color:#1a1a1a;background:#fff;border-radius:8px}
+#hello-ui h3{margin:0 0 10px;color:#1a1a1a}
+#hello-ui p{font-size:13px;color:#444}
+#hello-ui button{padding:8px 16px;border:none;border-radius:4px;background:#2196F3;color:#fff;cursor:pointer;font-size:13px}
+#hello-ui button:hover{background:#1976D2}
+#hello-ui .msg{margin-top:10px;font-size:12px;color:#2e7d32;word-break:break-all}
+</style></head><body>
+<div id="hello-ui">
+  <h3>Hello World</h3>
+  <p>This app is running on the node. Click below to send it a command.</p>
+  <button onclick="ping()">Send ping</button>
+  <div class="msg" id="msg"></div>
+</div>
+<script>
+// The dashboard injects window.deviceUrl (the selected device's base URL).
+// Fall back to same-origin when opened directly.
+const BASE = window.deviceUrl || '';
+function ping(){
+  fetch(BASE + '/api/apps/action', {
+    method:'POST', headers:{'Content-Type':'application/json'},
+    body: JSON.stringify({action:'command', appId:'hello-world', command:'ping'})
+  })
+  .then(r => r.json())
+  .then(j => { document.getElementById('msg').textContent = 'Response: ' + JSON.stringify(j); })
+  .catch(e => { const m=document.getElementById('msg'); m.style.color='red'; m.textContent='Error: '+e.message; });
+}
+</script>
+</body></html>
